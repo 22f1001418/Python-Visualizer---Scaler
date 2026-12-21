@@ -44,6 +44,9 @@ export function EditorPane() {
   return (
     <PaneFrame title="Editor" icon={<CodeIcon className="size-full" />}>
       <div className="flex h-full min-h-0 flex-col">
+        <p id="pl-editor-hint" className="sr-only">
+          Press Control or Command plus Enter to run the code.
+        </p>
         <FileTabs />
         <div className="min-h-0 flex-1">
           <CodeEditor

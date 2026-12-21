@@ -72,7 +72,7 @@ export function LessonDrawer() {
         <div className="min-h-0 flex-1 overflow-auto p-2">
           {lessonsByTopic().map((group) => (
             <section key={group.topic} className="mb-3">
-              <h3 className="px-2 py-1 text-[0.72em] font-semibold tracking-wide text-subtle uppercase">
+              <h3 className="px-2 py-1 text-[0.78em] font-semibold tracking-wide text-subtle uppercase">
                 {group.topic}
               </h3>
 

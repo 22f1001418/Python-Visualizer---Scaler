@@ -129,7 +129,7 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
 
         <div className="relative grid grid-cols-[minmax(9rem,1fr)_minmax(11rem,1.35fr)] gap-x-10 gap-y-3">
           <div className="flex flex-col gap-2">
-            <h3 className="text-[0.75em] font-semibold tracking-wide text-subtle uppercase">
+            <h3 className="text-[0.78em] font-semibold tracking-wide text-subtle uppercase">
               Names
             </h3>
 
@@ -164,7 +164,7 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-[0.75em] font-semibold tracking-wide text-subtle uppercase">
+            <h3 className="text-[0.78em] font-semibold tracking-wide text-subtle uppercase">
               Objects
             </h3>
 
@@ -183,11 +183,11 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
                     {box.value.t}
                   </span>
                   <ValueChip value={box.value} heap={step.heap} />
-                  <span className="rounded bg-inset px-1 py-0.5 text-[0.66em] tracking-wide text-subtle uppercase">
+                  <span className="rounded bg-inset px-1 py-0.5 text-[0.78em] tracking-wide text-subtle uppercase">
                     frozen
                   </span>
                   <span
-                    className={`ml-auto rounded px-1.5 py-0.5 text-[0.72em] ${
+                    className={`ml-auto rounded px-1.5 py-0.5 text-[0.78em] ${
                       box.names.length > 1 ? 'bg-frame-soft font-medium text-frame' : 'text-subtle'
                     }`}
                   >

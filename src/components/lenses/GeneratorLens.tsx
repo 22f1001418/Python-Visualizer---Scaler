@@ -63,7 +63,7 @@ export function GeneratorLens({ step, trace, stepIndex }: LensProps) {
             />
 
             <div className="rounded-lg border border-line bg-panel p-2.5">
-              <h4 className="text-[0.75em] font-semibold tracking-wide text-subtle uppercase">
+              <h4 className="text-[0.78em] font-semibold tracking-wide text-subtle uppercase">
                 Handed out so far
               </h4>
 

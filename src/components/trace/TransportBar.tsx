@@ -164,7 +164,7 @@ export function TransportBar() {
 
       {trace.capped ? (
         <span
-          className="rounded border border-warn/40 bg-warn-soft px-2 py-0.5 text-[0.75em] text-warn"
+          className="rounded border border-warn/40 bg-warn-soft px-2 py-0.5 text-[0.78em] text-warn"
           title="The program ran to the end — only the recording stopped early."
         >
           {trace.capReason === 'time'

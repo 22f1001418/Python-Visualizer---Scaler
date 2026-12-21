@@ -35,7 +35,7 @@ export function ObjectsLens({ step, trace, stepIndex }: LensProps) {
   return (
     <div className="grid h-full gap-4 overflow-auto p-3 md:grid-cols-2">
       <section className="flex flex-col gap-2">
-        <h3 className="text-[0.75em] font-semibold tracking-wide text-subtle uppercase">
+        <h3 className="text-[0.78em] font-semibold tracking-wide text-subtle uppercase">
           Classes — shared by every object of the type
         </h3>
         {classes.length > 0 ? (
@@ -54,7 +54,7 @@ export function ObjectsLens({ step, trace, stepIndex }: LensProps) {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-[0.75em] font-semibold tracking-wide text-subtle uppercase">
+        <h3 className="text-[0.78em] font-semibold tracking-wide text-subtle uppercase">
           Objects — each with its own attributes
         </h3>
         {instances.length > 0 ? (

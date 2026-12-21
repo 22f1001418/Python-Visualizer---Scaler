@@ -49,7 +49,7 @@ export function HeapCard({
                 ? 'Cannot be changed once made. "Changing" it builds a new one.'
                 : 'Can be changed in place — every name pointing at it sees the change.'
             }
-            className={`rounded px-1 py-0.5 text-[0.66em] tracking-wide uppercase ${
+            className={`rounded px-1 py-0.5 text-[0.78em] tracking-wide uppercase ${
               mutability === 'frozen' ? 'bg-inset text-subtle' : 'bg-heap-soft text-heap'
             }`}
           >
@@ -57,13 +57,13 @@ export function HeapCard({
           </span>
         ) : null}
         {changedInPlace ? (
-          <span className="rounded bg-accent px-1 py-0.5 text-[0.66em] tracking-wide text-accent-fg uppercase">
+          <span className="rounded bg-accent px-1 py-0.5 text-[0.78em] tracking-wide text-accent-fg uppercase">
             changed
           </span>
         ) : null}
         {names.length > 0 ? (
           <span
-            className={`ml-auto rounded px-1.5 py-0.5 text-[0.72em] ${
+            className={`ml-auto rounded px-1.5 py-0.5 text-[0.78em] ${
               shared ? 'bg-frame-soft font-medium text-frame' : 'text-subtle'
             }`}
           >
@@ -184,7 +184,7 @@ function SequenceBody({
             {/* Indices are drawn only where they mean something. A set has no
                 order, and labelling it 0,1,2 would teach the wrong thing. */}
             {object.ordered ? (
-              <span className="font-mono text-[0.68em] text-subtle">{index}</span>
+              <span className="font-mono text-[0.78em] text-subtle">{index}</span>
             ) : null}
           </div>
         ))}
@@ -192,12 +192,12 @@ function SequenceBody({
       </div>
 
       {!object.ordered ? (
-        <p className="pt-1.5 text-[0.75em] text-subtle italic">
+        <p className="pt-1.5 text-[0.78em] text-subtle italic">
           A {object.type} has no order — the arrangement here means nothing.
         </p>
       ) : null}
       {object.type === 'tuple' ? (
-        <p className="pt-1.5 text-[0.75em] text-subtle italic">
+        <p className="pt-1.5 text-[0.78em] text-subtle italic">
           A tuple cannot be changed once it exists.
         </p>
       ) : null}

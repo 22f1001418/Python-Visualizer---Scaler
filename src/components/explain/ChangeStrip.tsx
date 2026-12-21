@@ -27,7 +27,7 @@ export function ChangeStrip({
 
   return (
     <div className="rounded-lg border border-line bg-panel p-2.5">
-      <p className="text-[0.75em] tracking-wide text-subtle uppercase">what just changed</p>
+      <p className="text-[0.78em] tracking-wide text-subtle uppercase">what just changed</p>
 
       <div className="mt-1.5 flex flex-col gap-2">
         {inPlace.map((change) => (
@@ -95,7 +95,7 @@ function InPlaceRow({ change }: { change: InPlaceChange }) {
 
   return (
     <div className="rounded-md border border-accent/40 bg-accent-soft px-2 py-1.5">
-      <p className="text-[0.72em] font-semibold tracking-wide text-accent uppercase">
+      <p className="text-[0.78em] font-semibold tracking-wide text-accent uppercase">
         changed in place
       </p>
       <p className="text-[0.88em] leading-snug text-fg">

@@ -29,7 +29,7 @@ export function ErrorCard({ error }: { error: PyError }) {
             {error.file ? `${error.file}, ` : ''}line {error.line}
           </span>
         ) : null}
-        <span className="ml-auto rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[0.75em] text-muted">
+        <span className="ml-auto rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[0.78em] text-muted">
           {error.type}
         </span>
       </div>

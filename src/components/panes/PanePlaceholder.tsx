@@ -11,7 +11,7 @@ export function PanePlaceholder({ headline, detail, phase }: PanePlaceholderProp
       <div className="max-w-sm text-center">
         <p className="text-[0.95em] font-medium text-muted">{headline}</p>
         <p className="mt-1.5 text-[0.85em] leading-relaxed text-subtle">{detail}</p>
-        <p className="mt-3 inline-block rounded-full border border-line bg-inset px-2.5 py-0.5 text-[0.75em] text-subtle">
+        <p className="mt-3 inline-block rounded-full border border-line bg-inset px-2.5 py-0.5 text-[0.78em] text-subtle">
           {phase}
         </p>
       </div>

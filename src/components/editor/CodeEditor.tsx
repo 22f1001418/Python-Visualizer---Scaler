@@ -71,6 +71,12 @@ export function CodeEditor({
     const state = EditorState.create({
       doc: initialSource,
       extensions: [
+        // A screen reader lands on this region first; without a name it is announced
+        // as an unlabelled text box.
+        EditorView.contentAttributes.of({
+          'aria-label': 'Python code editor',
+          'aria-describedby': 'pl-editor-hint',
+        }),
         lineNumbers({
           domEventHandlers: {
             // Clicking a line number scrubs to the next moment that line ran —

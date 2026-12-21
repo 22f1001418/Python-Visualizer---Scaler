@@ -42,7 +42,7 @@ export function BeatStack({ beats, stepKey }: { beats: Beat[]; stepKey: number }
     >
       {beats.slice(0, shown).map((beat, index) => (
         <div key={`${stepKey}-${index}`} className="w-full">
-          <p className="mb-1 text-[0.75em] tracking-wide text-subtle uppercase">{beat.label}</p>
+          <p className="mb-1 text-[0.78em] tracking-wide text-subtle uppercase">{beat.label}</p>
           <p
             className={[
               'w-full overflow-x-auto rounded-lg border px-3 py-2 font-mono text-[1.15em] whitespace-pre',
@@ -58,7 +58,7 @@ export function BeatStack({ beats, stepKey }: { beats: Beat[]; stepKey: number }
         </div>
       ))}
 
-      {shown < beats.length ? <span className="text-[0.75em] text-subtle">…</span> : null}
+      {shown < beats.length ? <span className="text-[0.78em] text-subtle">…</span> : null}
     </button>
   );
 }

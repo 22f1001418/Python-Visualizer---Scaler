@@ -32,7 +32,7 @@ export function LoopStrip({
 
   return (
     <div className="rounded-lg border border-line bg-panel p-2.5">
-      <p className="text-[0.75em] tracking-wide text-subtle uppercase">
+      <p className="text-[0.78em] tracking-wide text-subtle uppercase">
         the loop walks along these, one at a time
       </p>
 
@@ -57,7 +57,7 @@ export function LoopStrip({
               ].join(' ')}
             >
               <ValueChip value={row.values[target]!} heap={trace.steps[row.stepIndex].heap} />
-              <span className="font-mono text-[0.68em] text-subtle">{row.iteration}</span>
+              <span className="font-mono text-[0.78em] text-subtle">{row.iteration}</span>
             </button>
           );
         })}

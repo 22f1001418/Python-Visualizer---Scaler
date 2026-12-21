@@ -44,7 +44,7 @@ export function NoteRail() {
 
     return (
       <div className="flex shrink-0 items-start gap-2 border-b border-line bg-warn-soft px-3 py-2">
-        <span className="mt-1 shrink-0 font-mono text-[0.75em] text-warn">
+        <span className="mt-1 shrink-0 font-mono text-[0.78em] text-warn">
           step {stepIndex + 1}
         </span>
 
@@ -87,7 +87,7 @@ export function NoteRail() {
 
   return (
     <div className="flex shrink-0 items-baseline gap-2 border-b border-line bg-warn-soft px-3 py-1.5">
-      <span className="shrink-0 font-mono text-[0.75em] text-warn">step {stepIndex + 1}</span>
+      <span className="shrink-0 font-mono text-[0.78em] text-warn">step {stepIndex + 1}</span>
       <p className="min-w-0 flex-1 text-[0.95em] leading-snug text-fg">{note}</p>
       <Button className="shrink-0" onClick={() => setEditing(true)}>
         Edit
