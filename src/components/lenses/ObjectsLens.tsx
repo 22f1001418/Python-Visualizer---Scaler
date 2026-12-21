@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { HeapCard } from './shared/HeapCard';
 import { LensEmpty } from './shared/LensEmpty';
 import { reachableObjects, referenceCounts } from '@/lib/trace/lensData';
+import { inPlaceIds } from '@/lib/trace/mutation';
 import type { LensProps } from './types';
 
 /**
@@ -12,7 +13,8 @@ import type { LensProps } from './types';
  * only its own attributes. `self` is drawn as what it is — a name for the
  * instance the method was called on.
  */
-export function ObjectsLens({ step }: LensProps) {
+export function ObjectsLens({ step, trace, stepIndex }: LensProps) {
+  const changed = useMemo(() => inPlaceIds(trace, stepIndex), [trace, stepIndex]);
   const objects = useMemo(() => reachableObjects(step), [step]);
   const pointers = useMemo(() => referenceCounts(step), [step]);
 
@@ -38,7 +40,13 @@ export function ObjectsLens({ step }: LensProps) {
         </h3>
         {classes.length > 0 ? (
           classes.map((object) => (
-            <HeapCard key={object.id} object={object} heap={step.heap} names={namesOf(object.id)} />
+            <HeapCard
+              key={object.id}
+              object={object}
+              heap={step.heap}
+              names={namesOf(object.id)}
+              changedInPlace={changed.has(object.id)}
+            />
           ))
         ) : (
           <p className="text-[0.82em] text-subtle italic">none at this step</p>
@@ -51,7 +59,13 @@ export function ObjectsLens({ step }: LensProps) {
         </h3>
         {instances.length > 0 ? (
           instances.map((object) => (
-            <HeapCard key={object.id} object={object} heap={step.heap} names={namesOf(object.id)} />
+            <HeapCard
+              key={object.id}
+              object={object}
+              heap={step.heap}
+              names={namesOf(object.id)}
+              changedInPlace={changed.has(object.id)}
+            />
           ))
         ) : (
           <p className="text-[0.82em] text-subtle italic">

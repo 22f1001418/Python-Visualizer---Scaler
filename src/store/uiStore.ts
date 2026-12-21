@@ -21,6 +21,8 @@ interface UiState {
   presenter: boolean;
   lens: LensId;
   mode: VisualMode;
+  /** Memory lens: draw numbers and text as objects too, so shared values show. */
+  boxValues: boolean;
   /** Editor caret position, shown in the status bar. */
   cursor: { line: number; column: number };
   /** Predict-the-output: hides the console until someone asks for the answer. */
@@ -37,6 +39,7 @@ interface UiState {
   togglePresenter: () => void;
   setLens: (lens: LensId) => void;
   setMode: (mode: VisualMode) => void;
+  setBoxValues: (on: boolean) => void;
   setCursor: (line: number, column: number) => void;
   togglePredict: () => void;
   setLessonsOpen: (open: boolean) => void;
@@ -48,10 +51,11 @@ interface UiState {
 export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
-      theme: 'dark',
+      theme: 'light',
       presenter: false,
       lens: 'memory',
       mode: 'explain',
+      boxValues: false,
       cursor: { line: 1, column: 1 },
       predict: false,
       lessonsOpen: false,
@@ -63,6 +67,7 @@ export const useUiStore = create<UiState>()(
       togglePresenter: () => set((s) => ({ presenter: !s.presenter })),
       setLens: (lens) => set({ lens }),
       setMode: (mode) => set({ mode }),
+      setBoxValues: (boxValues) => set({ boxValues }),
       setCursor: (line, column) => set({ cursor: { line, column } }),
       togglePredict: () => set((s) => ({ predict: !s.predict })),
       setLessonsOpen: (lessonsOpen) => set({ lessonsOpen }),
@@ -72,9 +77,14 @@ export const useUiStore = create<UiState>()(
     }),
     {
       name: 'pylens.ui',
+      // v2: the default theme became light. Anyone who had the old default saved
+      // would otherwise keep seeing dark forever, so the stored theme is reset
+      // once; they can still switch, and the choice sticks from then on.
+      version: 2,
+      migrate: (stored) => ({ ...(stored as object), theme: 'light' }) as never,
       // Presenter mode is a per-session decision, not something to restore on
       // the next launch — you don't want yesterday's lecture layout at your desk.
-      partialize: ({ theme, lens, mode }) => ({ theme, lens, mode }),
+      partialize: ({ theme, lens, mode, boxValues }) => ({ theme, lens, mode, boxValues }),
     }
   )
 );

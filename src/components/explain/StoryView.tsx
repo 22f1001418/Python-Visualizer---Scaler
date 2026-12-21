@@ -4,6 +4,7 @@ import { ChangeStrip } from './ChangeStrip';
 import { LoopStrip } from './LoopStrip';
 import { analyseLoop } from '@/lib/trace/lensData';
 import { buildBeats, changesAt, narrate } from '@/lib/trace/story';
+import { inPlaceChangesAt } from '@/lib/trace/mutation';
 import type { Trace, TraceStep } from '@/lib/trace/types';
 
 /**
@@ -36,6 +37,11 @@ export function StoryView({
     [trace, stepIndex, step.e]
   );
 
+  const inPlace = useMemo(
+    () => (step.e === 'call' ? [] : inPlaceChangesAt(trace, stepIndex)),
+    [trace, stepIndex, step.e]
+  );
+
   // The loop strip only appears while a loop is what the student is looking at.
   const loop = useMemo(() => analyseLoop(trace, stepIndex), [trace, stepIndex]);
   const loopTarget = useMemo(() => {
@@ -62,9 +68,9 @@ export function StoryView({
         <LoopStrip analysis={loop} target={loopTarget} trace={trace} stepIndex={stepIndex} />
       ) : null}
 
-      <ChangeStrip changes={changes} heap={step.heap} />
+      <ChangeStrip changes={changes} inPlace={inPlace} heap={step.heap} />
 
-      {beats.length === 0 && changes.length === 0 ? (
+      {beats.length === 0 && changes.length === 0 && inPlace.length === 0 ? (
         <p className="text-[0.85em] text-subtle italic">
           Nothing visible happens on this step — press the right arrow to carry on.
         </p>

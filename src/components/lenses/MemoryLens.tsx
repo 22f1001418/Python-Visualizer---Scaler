@@ -5,7 +5,10 @@ import { LensEmpty } from './shared/LensEmpty';
 import { useConnectors, type Connector } from './shared/useConnectors';
 import { bindingsOf, heapEdges, reachableObjects, referenceCounts } from '@/lib/trace/lensData';
 import { changedKeys } from '@/lib/trace/story';
+import { inPlaceIds } from '@/lib/trace/mutation';
+import { useUiStore } from '@/store/uiStore';
 import { isReference } from '@/lib/trace/types';
+import type { PrimitiveValue } from '@/lib/trace/types';
 import type { LensProps } from './types';
 
 /**
@@ -22,6 +25,25 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
   const bindings = useMemo(() => bindingsOf(step), [step]);
   const objects = useMemo(() => reachableObjects(step), [step]);
   const pointers = useMemo(() => referenceCounts(step), [step]);
+  const mutated = useMemo(() => inPlaceIds(trace, stepIndex), [trace, stepIndex]);
+
+  const boxValues = useUiStore((state) => state.boxValues);
+  const setBoxValues = useUiStore((state) => state.setBoxValues);
+
+  // Numbers and text are normally written beside their name. In box mode each
+  // distinct value becomes an object of its own, keyed by identity, so two names
+  // holding the very same 5 point at one box — which is what Python really does.
+  const valueBoxes = useMemo(() => {
+    const boxes = new Map<string, { value: PrimitiveValue; names: string[] }>();
+    if (!boxValues) return boxes;
+    for (const binding of bindings) {
+      if (binding.value.k !== 'prim' || !binding.value.i) continue;
+      const existing = boxes.get(binding.value.i);
+      if (existing) existing.names.push(binding.name);
+      else boxes.set(binding.value.i, { value: binding.value, names: [binding.name] });
+    }
+    return boxes;
+  }, [bindings, boxValues]);
 
   const connectors = useMemo<Connector[]>(() => {
     const fromNames: Connector[] = bindings
@@ -40,17 +62,32 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
       to: edge.to,
     }));
 
-    return [...fromNames, ...fromObjects];
-  }, [bindings, objects, pointers]);
+    const fromValues: Connector[] = bindings.flatMap((binding) =>
+      binding.value.k === 'prim' && binding.value.i && valueBoxes.has(binding.value.i)
+        ? [
+            {
+              key: `value:${binding.key}`,
+              from: binding.key,
+              to: `v:${binding.value.i}`,
+              emphasis: (valueBoxes.get(binding.value.i)?.names.length ?? 0) > 1,
+            },
+          ]
+        : []
+    );
 
-  const paths = useConnectors(host, connectors, step.i);
+    return [...fromNames, ...fromValues, ...fromObjects];
+  }, [bindings, objects, pointers, valueBoxes]);
+
+  const paths = useConnectors(host, connectors, `${step.i}:${boxValues}`);
+  const sharedValues = [...valueBoxes.values()].filter((box) => box.names.length > 1);
   const shared = [...pointers.values()].filter((names) => names.length > 1);
 
-  if (objects.length === 0) {
+  if (objects.length === 0 && valueBoxes.size === 0) {
     return (
       <LensEmpty
         headline="Nothing on the heap yet"
         detail="Numbers, text and booleans are stored with the name itself. Make a list, a dictionary or an object and it appears here with an arrow pointing at it."
+        action={<BoxToggle checked={boxValues} onChange={setBoxValues} />}
       />
     );
   }
@@ -58,6 +95,10 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
   return (
     <div className="h-full overflow-auto">
       <div ref={host} className="relative min-h-full p-3">
+        <div className="relative mb-2 flex justify-end">
+          <BoxToggle checked={boxValues} onChange={setBoxValues} />
+        </div>
+
         <svg className="pointer-events-none absolute inset-0 size-full overflow-visible">
           <defs>
             <marker
@@ -107,7 +148,7 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
                       }`}
                     >
                       <span className="font-mono text-[0.85em] text-fg">{name}</span>
-                      {isReference(value) ? (
+                      {isReference(value) || (value.i && valueBoxes.has(value.i)) ? (
                         <span className="text-[0.8em] text-subtle">points at</span>
                       ) : (
                         <ValueChip value={value} heap={step.heap} />
@@ -127,6 +168,36 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
               Objects
             </h3>
 
+            {[...valueBoxes.entries()].map(([identity, box]) => (
+              <div
+                key={identity}
+                data-anchor={`dst:v:${identity}`}
+                className={`rounded-lg border bg-panel ${
+                  box.names.length > 1
+                    ? 'border-frame shadow-[0_0_0_2px_var(--c-frame-soft)]'
+                    : 'border-line'
+                }`}
+              >
+                <div className="flex items-baseline gap-2 px-2.5 py-1.5">
+                  <span className="font-mono text-[0.85em] font-semibold text-heap">
+                    {box.value.t}
+                  </span>
+                  <ValueChip value={box.value} heap={step.heap} />
+                  <span className="rounded bg-inset px-1 py-0.5 text-[0.66em] tracking-wide text-subtle uppercase">
+                    frozen
+                  </span>
+                  <span
+                    className={`ml-auto rounded px-1.5 py-0.5 text-[0.72em] ${
+                      box.names.length > 1 ? 'bg-frame-soft font-medium text-frame' : 'text-subtle'
+                    }`}
+                  >
+                    {box.names.length > 1 ? `${box.names.length} names: ` : ''}
+                    {box.names.join(', ')}
+                  </span>
+                </div>
+              </div>
+            ))}
+
             {objects.map((object) => (
               <div key={object.id} data-anchor={`src:obj:${object.id}`}>
                 <HeapCard
@@ -134,11 +205,22 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
                   heap={step.heap}
                   names={(pointers.get(object.id) ?? []).map((binding) => binding.name)}
                   anchored
+                  changedInPlace={mutated.has(object.id)}
                 />
               </div>
             ))}
           </div>
         </div>
+
+        {sharedValues.length > 0 ? (
+          <p className="relative mt-3 rounded border border-line bg-inset px-2.5 py-1.5 text-[0.82em] text-muted">
+            {sharedValues.map((box) => box.names.join(' and ')).join('; ')} point at the same{' '}
+            {sharedValues[0].value.t === 'str' ? 'text' : 'value'}. That is safe: a number or piece
+            of text cannot be changed, so &ldquo;changing&rdquo; one always builds a new one.
+            (Python also reuses small whole numbers and some identical text behind the scenes, so
+            two names can share a value even when you typed it twice.)
+          </p>
+        ) : null}
 
         {shared.length > 0 ? (
           <p className="relative mt-3 rounded border border-frame/40 bg-frame-soft px-2.5 py-1.5 text-[0.82em] text-frame">
@@ -148,5 +230,22 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
         ) : null}
       </div>
     </div>
+  );
+}
+
+function BoxToggle({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label
+      className="flex cursor-pointer items-center gap-1.5 text-[0.78em] text-muted select-none"
+      title="Draw numbers and text as objects too, so you can see when two names share one"
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="accent-[var(--c-accent)]"
+      />
+      Show numbers &amp; text as objects
+    </label>
   );
 }

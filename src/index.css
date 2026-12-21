@@ -16,12 +16,12 @@
   color-scheme: light;
 
   /* surfaces, from furthest back to closest */
-  --c-bg-app: #f4f5f7;
-  --c-bg-panel: #ffffff;
-  --c-bg-elevated: #ffffff;
-  --c-bg-inset: #eceef1;
-  --c-bg-hover: #e4e7eb;
-  --c-bg-active: #d8dce2;
+  --c-bg-app: #f0eafb;
+  --c-bg-panel: #f8f4ff;
+  --c-bg-elevated: #fcfaff;
+  --c-bg-inset: #ede6f9;
+  --c-bg-hover: #e7e0f4;
+  --c-bg-active: #dcd3ee;
 
   /* lines */
   --c-border: #d6dae0;

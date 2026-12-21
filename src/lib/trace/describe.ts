@@ -23,3 +23,24 @@ export function summarise(object: HeapObject | undefined): string {
       return object.type;
   }
 }
+
+const FROZEN_TYPES = new Set(['tuple', 'frozenset']);
+
+/**
+ * Can this object be changed after it is made?
+ *
+ * Numbers, text and tuples cannot; lists, dictionaries, sets and ordinary
+ * objects can. That one fact decides whether `b = a` followed by a change to `b`
+ * also changes `a`, so it earns a label on every card.
+ */
+export function mutabilityOf(object: HeapObject): 'can change' | 'frozen' | null {
+  switch (object.kind) {
+    case 'sequence':
+      return FROZEN_TYPES.has(object.type) ? 'frozen' : 'can change';
+    case 'mapping':
+    case 'instance':
+      return 'can change';
+    default:
+      return null;
+  }
+}

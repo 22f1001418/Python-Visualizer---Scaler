@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { HeapCard } from './shared/HeapCard';
 import { LensEmpty } from './shared/LensEmpty';
 import { reachableObjects, referenceCounts } from '@/lib/trace/lensData';
+import { inPlaceIds } from '@/lib/trace/mutation';
 import type { LensProps } from './types';
 
 const CONTAINER_KINDS = new Set(['sequence', 'mapping']);
@@ -13,7 +14,8 @@ const CONTAINER_KINDS = new Set(['sequence', 'mapping']);
  * because its order is an implementation detail that students otherwise learn to
  * trust. Same trace as every other lens — only the emphasis changes.
  */
-export function StructuresLens({ step }: LensProps) {
+export function StructuresLens({ step, trace, stepIndex }: LensProps) {
+  const changed = useMemo(() => inPlaceIds(trace, stepIndex), [trace, stepIndex]);
   const containers = useMemo(
     () => reachableObjects(step).filter((object) => CONTAINER_KINDS.has(object.kind)),
     [step]
@@ -37,6 +39,7 @@ export function StructuresLens({ step }: LensProps) {
           object={object}
           heap={step.heap}
           names={(pointers.get(object.id) ?? []).map((binding) => binding.name)}
+          changedInPlace={changed.has(object.id)}
         />
       ))}
     </div>

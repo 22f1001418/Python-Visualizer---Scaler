@@ -1,4 +1,5 @@
 import type { HeapObject } from '@/lib/trace/types';
+import { mutabilityOf } from '@/lib/trace/describe';
 import { NameValueRow, ValueChip } from './values';
 
 interface HeapCardProps {
@@ -8,6 +9,8 @@ interface HeapCardProps {
   names?: string[];
   /** Renders as the head of an arrow when the memory lens is drawing them. */
   anchored?: boolean;
+  /** True when the step just taken altered this object where it sits. */
+  changedInPlace?: boolean;
 }
 
 /**
@@ -16,18 +19,48 @@ interface HeapCardProps {
  * The header always says how many names point at it. That number is the point:
  * a card labelled "2 names" is the moment aliasing stops being abstract.
  */
-export function HeapCard({ object, heap, names = [], anchored = false }: HeapCardProps) {
+export function HeapCard({
+  object,
+  heap,
+  names = [],
+  anchored = false,
+  changedInPlace = false,
+}: HeapCardProps) {
   const shared = names.length > 1;
+  const mutability = mutabilityOf(object);
 
   return (
     <div
       data-anchor={anchored ? `dst:${object.id}` : undefined}
       className={`rounded-lg border bg-panel ${
-        shared ? 'border-frame shadow-[0_0_0_2px_var(--c-frame-soft)]' : 'border-line'
+        changedInPlace
+          ? 'border-accent shadow-[0_0_0_2px_var(--c-accent-soft)]'
+          : shared
+            ? 'border-frame shadow-[0_0_0_2px_var(--c-frame-soft)]'
+            : 'border-line'
       }`}
     >
       <div className="flex items-baseline gap-2 border-b border-line px-2.5 py-1.5">
         <span className="font-mono text-[0.85em] font-semibold text-heap">{headline(object)}</span>
+        {mutability ? (
+          <span
+            title={
+              mutability === 'frozen'
+                ? 'Cannot be changed once made. "Changing" it builds a new one.'
+                : 'Can be changed in place — every name pointing at it sees the change.'
+            }
+            className={`rounded px-1 py-0.5 text-[0.66em] tracking-wide uppercase ${
+              mutability === 'frozen' ? 'bg-inset text-subtle' : 'bg-heap-soft text-heap'
+            }`}
+          >
+            {mutability}
+          </span>
+        ) : null}
+        {changedInPlace ? (
+          <span className="rounded bg-accent px-1 py-0.5 text-[0.66em] tracking-wide text-accent-fg uppercase">
+            changed
+          </span>
+        ) : null}
         {names.length > 0 ? (
           <span
             className={`ml-auto rounded px-1.5 py-0.5 text-[0.72em] ${

@@ -14,6 +14,12 @@ export interface PrimitiveValue {
   t: string;
   /** Python's own repr, truncated. */
   r: string;
+  /**
+   * Identity of the underlying object, when the tracer recorded one. Two values
+   * with the same `i` are the very same object — which, for numbers and text,
+   * is something Python does behind the scenes (small ints, interned strings).
+   */
+  i?: string;
 }
 
 /** A pointer into the heap. Two of these with the same id are the same object. */

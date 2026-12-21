@@ -192,6 +192,50 @@ print("x is", x, "and y is", y)
 `,
   },
   {
+    id: 'copies',
+    title: 'Assignment, shallow copy, deep copy',
+    topic: 'Collections',
+    blurb: 'Three ways to “copy” a list of lists — and how far down each one really goes.',
+    lens: 'memory',
+    source: `import copy
+
+original = [[1, 2], [3, 4]]
+
+alias = original
+shallow = copy.copy(original)
+deep = copy.deepcopy(original)
+
+original[0].append(99)
+
+print("alias  ", alias)
+print("shallow", shallow)
+print("deep   ", deep)
+`,
+  },
+  {
+    id: 'plus-equals',
+    title: '+= changes it, = + replaces it',
+    topic: 'Collections',
+    blurb:
+      'On a list, += reaches into the shared object. On a tuple there is nothing to reach into.',
+    lens: 'memory',
+    source: `scores = [10, 20]
+other = scores
+
+scores += [30]
+print("after +=   ", other)
+
+scores = scores + [40]
+print("after = +  ", other)
+print("scores now ", scores)
+
+point = (1, 2)
+same = point
+point += (3,)
+print(same, point)
+`,
+  },
+  {
     id: 'functions',
     title: 'Functions have their own variables',
     topic: 'Functions',
@@ -223,6 +267,32 @@ order = ["cheese"]
 add_topping(order, "basil")
 
 print(order)
+`,
+  },
+  {
+    id: 'exceptions',
+    title: 'An error climbs the call stack',
+    topic: 'Functions',
+    blurb: 'Nobody catches it where it happens, so it travels up until something does.',
+    lens: 'stack',
+    source: `def parse_age(text):
+    return int(text)
+
+
+def read_form(text):
+    age = parse_age(text)
+    return age + 1
+
+
+def submit(text):
+    try:
+        return read_form(text)
+    except ValueError:
+        return "please type a number"
+
+
+print(submit("17"))
+print(submit("seventeen"))
 `,
   },
   {
@@ -258,6 +328,37 @@ print(diya.school, kabir.school)
 `,
   },
   {
+    id: 'class-vs-instance',
+    title: 'Class variable or instance variable?',
+    topic: 'Objects',
+    blurb:
+      'Setting a value through an object makes a new one on that object — the class is left alone.',
+    lens: 'objects',
+    source: `class Counter:
+    total = 0
+
+    def __init__(self, name):
+        self.name = name
+        self.count = 0
+
+    def hit(self):
+        self.count += 1
+        Counter.total += 1
+
+
+a = Counter("a")
+b = Counter("b")
+
+a.hit()
+a.hit()
+b.hit()
+print(a.count, b.count, Counter.total)
+
+a.total = 100
+print(a.total, b.total, Counter.total)
+`,
+  },
+  {
     id: 'generators',
     title: 'Generators pause instead of finishing',
     topic: 'Objects',
@@ -278,6 +379,36 @@ for number in ticker:
     print(number)
 
 print("lift off")
+`,
+  },
+  {
+    id: 'eager-lazy',
+    title: 'Make everything now, or only when asked',
+    topic: 'Objects',
+    blurb: 'A list does all its work up front. A generator does one piece of work per request.',
+    lens: 'generator',
+    source: `def squares_list(n):
+    result = []
+    for i in range(n):
+        print("making", i)
+        result.append(i * i)
+    return result
+
+
+def squares_lazy(n):
+    for i in range(n):
+        print("making", i)
+        yield i * i
+
+
+eager = squares_list(3)
+print("the list is ready")
+
+lazy = squares_lazy(3)
+print("the generator is ready")
+
+for value in lazy:
+    print("got", value)
 `,
   },
 ];

@@ -49,6 +49,20 @@ def _safe_repr(obj):
         return f"<{type(obj).__name__} with an unprintable repr>"
 
 
+# Every object that has been given an id stays alive until the next run starts.
+# CPython hands a freed object's address to the next object that needs one, so
+# without this a brand-new list could carry the id of an old, dead one and look
+# like that old list changed in place.
+_KEEPALIVE = []
+
+
+def _prim(obj, type_name, text):
+    """An inlined value. `i` is its identity, so the UI can show two names
+    sharing one number — Python really does share small ints and some strings."""
+    _KEEPALIVE.append(obj)
+    return {"k": "prim", "t": type_name, "r": text, "i": str(id(obj))}
+
+
 def _value(obj, heap, depth=0):
     """Serialise one value.
 
@@ -56,16 +70,16 @@ def _value(obj, heap, depth=0):
     heap, which is what lets the UI draw two names pointing at the same object.
     """
     if obj is None:
-        return {"k": "prim", "t": "NoneType", "r": "None"}
+        return _prim(obj, "NoneType", "None")
 
     if isinstance(obj, _PRIMITIVE_TYPES):
-        return {"k": "prim", "t": type(obj).__name__, "r": _safe_repr(obj)}
+        return _prim(obj, type(obj).__name__, _safe_repr(obj))
 
     if isinstance(obj, str):
-        return {"k": "prim", "t": "str", "r": _safe_repr(obj)}
+        return _prim(obj, "str", _safe_repr(obj))
 
     if isinstance(obj, (bytes, bytearray)):
-        return {"k": "prim", "t": type(obj).__name__, "r": _safe_repr(obj)}
+        return _prim(obj, type(obj).__name__, _safe_repr(obj))
 
     if depth >= MAX_DEPTH:
         return {"k": "prim", "t": type(obj).__name__, "r": "…"}
@@ -85,6 +99,7 @@ def _register(obj, heap, depth):
 
     entry = {"id": key, "type": type(obj).__name__}
     heap[key] = entry
+    _KEEPALIVE.append(obj)
     child = depth + 1
 
     if isinstance(obj, (list, tuple)):
@@ -300,6 +315,7 @@ class Recorder:
         self.deadline = time.monotonic() + max_seconds
         self.stdout = stdout_recorder
 
+        _KEEPALIVE.clear()
         self.steps = []
         self.capped = False
         self.cap_reason = None

@@ -23,6 +23,12 @@ export interface NameChange {
   before?: PyValue;
   after: PyValue;
   isNew: boolean;
+  /**
+   * How a name came to point at an object.
+   * 'new-object': it was handed a freshly built object (the old one is untouched).
+   * 'shared': it now points at an object that already existed — a second name for it.
+   */
+  relation?: 'new-object' | 'shared';
 }
 
 const sameValue = (a: PyValue | undefined, b: PyValue | undefined): boolean => {
@@ -68,11 +74,17 @@ export function changesAt(trace: Trace, index: number): NameChange[] {
         before: prior,
         after,
         isNew: prior === undefined && wasPresent,
+        relation: relationOf(previous, after),
       });
     }
   }
 
   return changes;
+}
+
+function relationOf(previous: TraceStep, after: PyValue): NameChange['relation'] {
+  if (after.k !== 'ref') return undefined;
+  return previous.heap[after.id] ? 'shared' : 'new-object';
 }
 
 /** Keys of the form `frameId:name`, for highlighting rows in the lenses. */

@@ -51,7 +51,20 @@ export function StatusBar() {
         {bootMs !== null ? ` · booted in ${(bootMs / 1000).toFixed(1)}s` : ''}
       </span>
 
-      <span className="ml-auto flex items-center gap-3">
+      <a
+        href="https://github.com/22f1001418"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="github.com/22f1001418"
+        className="ml-auto flex items-center gap-1 text-muted transition-colors hover:text-accent max-[720px]:hidden"
+      >
+        <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
+          <path d="M3 1.5h10a.5.5 0 0 1 .5.5v12.4a.4.4 0 0 1-.66.3L8 10.7l-4.84 4a.4.4 0 0 1-.66-.3V2a.5.5 0 0 1 .5-.5z" />
+        </svg>
+        Compiled by Kshitij
+      </a>
+
+      <span className="flex items-center gap-3">
         {!isolated ? (
           <span
             className="text-warn"
