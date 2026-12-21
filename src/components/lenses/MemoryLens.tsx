@@ -1,9 +1,15 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { HeapCard } from './shared/HeapCard';
 import { ValueChip } from './shared/values';
 import { LensEmpty } from './shared/LensEmpty';
 import { useConnectors, type Connector } from './shared/useConnectors';
-import { bindingsOf, heapEdges, reachableObjects, referenceCounts } from '@/lib/trace/lensData';
+import {
+  bindingsOf,
+  childValues,
+  heapEdges,
+  reachableObjects,
+  referenceCounts,
+} from '@/lib/trace/lensData';
 import { changedKeys } from '@/lib/trace/story';
 import { inPlaceIds } from '@/lib/trace/mutation';
 import { useUiStore } from '@/store/uiStore';
@@ -45,6 +51,37 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
     return boxes;
   }, [bindings, boxValues]);
 
+  // Hover or focus a name and everything it can reach stays lit; the rest steps
+  // back. It is the quickest way to answer "what does this variable actually
+  // touch?" when two lists share an inner list.
+  const [traced, setTraced] = useState<string | null>(null);
+
+  const reach = useMemo(() => {
+    if (!traced) return null;
+    const binding = bindings.find((entry) => entry.key === traced);
+    if (!binding) return null;
+
+    const lit = new Set<string>();
+    const visit = (value: typeof binding.value) => {
+      if (value.k === 'prim') {
+        if (value.i && valueBoxes.has(value.i)) lit.add(`v:${value.i}`);
+        return;
+      }
+      if (lit.has(value.id) || !step.heap[value.id]) return;
+      lit.add(value.id);
+      childValues(step.heap[value.id]).forEach(visit);
+    };
+    visit(binding.value);
+    return lit;
+  }, [traced, bindings, step.heap, valueBoxes]);
+
+  // Objects that did not exist a step ago arrive with a little motion.
+  const arrivals = useMemo(() => {
+    const before = trace.steps[stepIndex - 1];
+    if (!before) return new Set<string>();
+    return new Set(Object.keys(step.heap).filter((id) => !before.heap[id]));
+  }, [trace, stepIndex, step.heap]);
+
   const connectors = useMemo<Connector[]>(() => {
     const fromNames: Connector[] = bindings
       .filter((binding) => isReference(binding.value))
@@ -53,6 +90,8 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
         from: binding.key,
         to: (binding.value as { id: string }).id,
         emphasis: (pointers.get((binding.value as { id: string }).id)?.length ?? 0) > 1,
+        fresh: changed.has(binding.key) || arrivals.has((binding.value as { id: string }).id),
+        dim: reach !== null && !reach.has((binding.value as { id: string }).id),
       }));
 
     // Objects point at objects too — a list of lists is a picture, not a rule.
@@ -60,6 +99,8 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
       key: `heap:${edge.from}->${edge.to}`,
       from: `obj:${edge.from}`,
       to: edge.to,
+      fresh: arrivals.has(edge.to) || arrivals.has(edge.from),
+      dim: reach !== null && !(reach.has(edge.from) && reach.has(edge.to)),
     }));
 
     const fromValues: Connector[] = bindings.flatMap((binding) =>
@@ -70,15 +111,20 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
               from: binding.key,
               to: `v:${binding.value.i}`,
               emphasis: (valueBoxes.get(binding.value.i)?.names.length ?? 0) > 1,
+              fresh: changed.has(binding.key),
+              dim: reach !== null && !reach.has(`v:${binding.value.i}`),
             },
           ]
         : []
     );
 
     return [...fromNames, ...fromValues, ...fromObjects];
-  }, [bindings, objects, pointers, valueBoxes]);
+  }, [bindings, objects, pointers, valueBoxes, changed, arrivals, reach]);
 
   const paths = useConnectors(host, connectors, `${step.i}:${boxValues}`);
+  const nameReaches = (value: PrimitiveValue | { k: 'ref'; id: string }) =>
+    reach !== null &&
+    (value.k === 'ref' ? reach.has(value.id) : Boolean(value.i && reach.has(`v:${value.i}`)));
   const sharedValues = [...valueBoxes.values()].filter((box) => box.names.length > 1);
   const shared = [...pointers.values()].filter((names) => names.length > 1);
 
@@ -121,7 +167,9 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
               fill="none"
               stroke="var(--c-ref-arrow)"
               strokeWidth={path.emphasis ? 2.2 : 1.4}
-              strokeOpacity={path.emphasis ? 1 : 0.55}
+              strokeOpacity={path.dim ? 0.12 : path.emphasis ? 1 : 0.55}
+              pathLength={path.fresh ? 1 : undefined}
+              className={path.fresh ? 'pl-draw' : undefined}
               markerEnd="url(#pl-arrowhead)"
             />
           ))}
@@ -143,8 +191,18 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
                     <div
                       key={name}
                       data-anchor={`src:${frame.id}:${name}`}
-                      className={`flex items-baseline justify-between gap-2 rounded px-1 py-0.5 ${
-                        changed.has(`${frame.id}:${name}`) ? 'bg-accent-soft' : ''
+                      tabIndex={0}
+                      title="Hover or focus to light up everything this name reaches"
+                      onMouseEnter={() => setTraced(`${frame.id}:${name}`)}
+                      onMouseLeave={() => setTraced(null)}
+                      onFocus={() => setTraced(`${frame.id}:${name}`)}
+                      onBlur={() => setTraced(null)}
+                      className={`flex items-baseline justify-between gap-2 rounded px-1 py-0.5 transition-opacity ${
+                        changed.has(`${frame.id}:${name}`) ? 'bg-accent-soft pl-flash' : ''
+                      } ${traced === `${frame.id}:${name}` ? 'ring-1 ring-accent' : ''} ${
+                        reach && traced !== `${frame.id}:${name}` && !nameReaches(value)
+                          ? 'opacity-40'
+                          : ''
                       }`}
                     >
                       <span className="font-mono text-[0.85em] text-fg">{name}</span>
@@ -172,7 +230,9 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
               <div
                 key={identity}
                 data-anchor={`dst:v:${identity}`}
-                className={`rounded-lg border bg-panel ${
+                className={`rounded-lg border bg-panel transition-opacity ${
+                  reach && !reach.has(`v:${identity}`) ? 'opacity-40' : ''
+                } ${
                   box.names.length > 1
                     ? 'border-frame shadow-[0_0_0_2px_var(--c-frame-soft)]'
                     : 'border-line'
@@ -199,7 +259,13 @@ export function MemoryLens({ step, trace, stepIndex }: LensProps) {
             ))}
 
             {objects.map((object) => (
-              <div key={object.id} data-anchor={`src:obj:${object.id}`}>
+              <div
+                key={object.id}
+                data-anchor={`src:obj:${object.id}`}
+                className={`transition-opacity ${arrivals.has(object.id) ? 'pl-pop' : ''} ${
+                  reach && !reach.has(object.id) ? 'opacity-40' : ''
+                }`}
+              >
                 <HeapCard
                   object={object}
                   heap={step.heap}

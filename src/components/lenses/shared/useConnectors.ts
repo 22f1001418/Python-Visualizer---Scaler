@@ -8,6 +8,10 @@ export interface Connector {
   to: string;
   /** Drawn heavier — used for objects more than one name points at. */
   emphasis?: boolean;
+  /** Appeared on this step, so it draws itself in instead of just being there. */
+  fresh?: boolean;
+  /** Faded because something else is being traced. */
+  dim?: boolean;
 }
 
 export interface ConnectorPath extends Connector {

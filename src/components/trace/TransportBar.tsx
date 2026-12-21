@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import {
   EyeIcon,
@@ -48,6 +48,25 @@ export function TransportBar() {
 
   usePlayback();
 
+  // Calls, returns and errors are the landmarks of a run. Showing them on the
+  // track turns it from "somewhere between 1 and 400" into a map: you can see
+  // where the function starts, where it gives up, where the error is.
+  const marks = useMemo(() => {
+    if (!trace) return [];
+    const found: Array<{ index: number; kind: 'call' | 'return' | 'error' }> = [];
+    trace.steps.forEach((entry, index) => {
+      if (entry.e === 'call') found.push({ index, kind: 'call' });
+      else if (entry.e === 'return') found.push({ index, kind: 'return' });
+      else if (entry.e === 'exception') found.push({ index, kind: 'error' });
+    });
+    // A thousand ticks is a smear, not a map. Errors always survive the thinning.
+    const keep = Math.ceil(found.length / 160);
+    return found.filter((mark, order) => mark.kind === 'error' || order % keep === 0);
+  }, [trace]);
+
+  const track = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState<{ index: number; x: number } | null>(null);
+
   if (!trace || trace.steps.length === 0) return null;
 
   const lastIndex = trace.steps.length - 1;
@@ -93,7 +112,17 @@ export function TransportBar() {
         />
       </div>
 
-      <div className="relative flex min-w-40 flex-1 items-center">
+      <div
+        ref={track}
+        className="relative flex min-w-40 flex-1 items-center"
+        onPointerMove={(event) => {
+          const box = track.current?.getBoundingClientRect();
+          if (!box || box.width === 0) return;
+          const x = Math.min(Math.max(event.clientX - box.left, 0), box.width);
+          setHover({ index: Math.round((x / box.width) * lastIndex), x });
+        }}
+        onPointerLeave={() => setHover(null)}
+      >
         <input
           type="range"
           className="pl-scrubber w-full"
@@ -102,7 +131,9 @@ export function TransportBar() {
           value={stepIndex}
           onChange={(event) => goTo(Number(event.target.value))}
           aria-label="Step through the run"
-          aria-valuetext={`Step ${stepIndex + 1} of ${trace.steps.length}`}
+          aria-valuetext={`Step ${stepIndex + 1} of ${trace.steps.length}${
+            step?.src ? `, line ${step.line}: ${step.src}` : ''
+          }`}
         />
 
         {/* Notes are marked on the track so a prepared lecture reads as a set of
@@ -117,6 +148,34 @@ export function TransportBar() {
               aria-hidden="true"
             />
           ))}
+
+        <div
+          className="pointer-events-none absolute inset-x-0 top-full mt-0.5 h-2"
+          aria-hidden="true"
+        >
+          {marks.map((mark) => (
+            <span
+              key={`${mark.kind}-${mark.index}`}
+              className={`absolute top-0 w-px -translate-x-1/2 ${
+                mark.kind === 'error'
+                  ? 'h-2 w-0.5 bg-error'
+                  : mark.kind === 'call'
+                    ? 'h-1.5 bg-accent'
+                    : 'h-1 bg-subtle'
+              }`}
+              style={{ left: `${lastIndex === 0 ? 0 : (mark.index / lastIndex) * 100}%` }}
+            />
+          ))}
+        </div>
+
+        {hover && trace.steps[hover.index] ? (
+          <HoverPreview
+            step={trace.steps[hover.index]}
+            index={hover.index}
+            total={trace.steps.length}
+            x={hover.x}
+          />
+        ) : null}
       </div>
 
       <div className="flex items-center gap-2 font-mono text-[0.8em] text-muted tabular-nums">
@@ -200,4 +259,40 @@ function usePlayback(): void {
 
     return () => window.clearInterval(interval);
   }, [playing, speed]);
+}
+
+/** What the timeline would show if you let go here — without moving the timeline. */
+function HoverPreview({
+  step,
+  index,
+  total,
+  x,
+}: {
+  step: NonNullable<ReturnType<typeof selectCurrentStep>>;
+  index: number;
+  total: number;
+  x: number;
+}) {
+  const what =
+    step.e === 'call'
+      ? 'a function starts'
+      : step.e === 'return'
+        ? 'a function finishes'
+        : step.e === 'exception'
+          ? `error: ${step.exc?.type ?? 'something went wrong'}`
+          : null;
+
+  return (
+    <div
+      className="pointer-events-none absolute top-full z-20 mt-5 w-max max-w-72 -translate-x-1/2 rounded-md border border-line-strong bg-elevated px-2.5 py-1.5 shadow-panel"
+      style={{ left: `clamp(9rem, ${x}px, calc(100% - 9rem))` }}
+      role="presentation"
+    >
+      <p className="font-mono text-[0.78em] text-subtle tabular-nums">
+        step {index + 1} of {total} · line {step.line}
+      </p>
+      {step.src ? <p className="truncate font-mono text-[0.85em] text-fg">{step.src}</p> : null}
+      {what ? <p className="text-[0.78em] text-muted">{what}</p> : null}
+    </div>
+  );
 }
