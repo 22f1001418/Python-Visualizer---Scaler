@@ -21,7 +21,7 @@ export function LensPicker({ trace }: { trace: Trace }) {
   return (
     <div
       className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-line bg-inset px-2 py-1.5"
-      role="tablist"
+      role="group"
       aria-label="Concept lens"
     >
       {LENSES.map((entry) => {
@@ -32,8 +32,7 @@ export function LensPicker({ trace }: { trace: Trace }) {
           <button
             key={entry.id}
             type="button"
-            role="tab"
-            aria-selected={selected}
+            aria-pressed={selected}
             onClick={() => setLens(entry.id)}
             title={hasContent ? entry.description : `${entry.description} (nothing in this run)`}
             className={[

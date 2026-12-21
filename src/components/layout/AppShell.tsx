@@ -33,6 +33,16 @@ export function AppShell() {
 
   return (
     <div className="flex h-full flex-col bg-app">
+      {/* First stop for keyboard and screen-reader users: past the toolbar and
+          straight to the code. Invisible until it has focus. */}
+      <button
+        type="button"
+        className="sr-only z-50 rounded-md bg-accent px-3 py-1.5 text-accent-fg focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+        onClick={() => document.querySelector<HTMLElement>('.cm-content')?.focus()}
+      >
+        Skip to the code editor
+      </button>
+
       {/* Presenter mode drops the top bar: on a projector every row of chrome
           is a row of code the back of the room cannot read. */}
       {!presenter ? <TopBar /> : null}

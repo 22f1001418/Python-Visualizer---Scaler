@@ -65,13 +65,16 @@ export function VisualizerPane({ compact = false }: { compact?: boolean }) {
       title="Visualizer"
       icon={<LensIcon className="size-full" />}
       actions={
-        <div className="flex items-center gap-0.5 rounded-md bg-inset p-0.5" role="tablist">
+        <div
+          className="flex items-center gap-0.5 rounded-md bg-inset p-0.5"
+          role="group"
+          aria-label="What the visualizer shows"
+        >
           {modes.map((entry) => (
             <button
               key={entry.id}
               type="button"
-              role="tab"
-              aria-selected={mode === entry.id}
+              aria-pressed={mode === entry.id}
               title={entry.hint}
               onClick={() => setMode(entry.id)}
               className={`relative rounded px-2 py-0.5 text-[0.8em] transition-colors ${
