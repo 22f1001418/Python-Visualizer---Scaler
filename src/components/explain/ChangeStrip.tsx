@@ -94,8 +94,8 @@ function InPlaceRow({ change }: { change: InPlaceChange }) {
         : `The ${change.type} that ${joinNames(change.names)} all point at`;
 
   return (
-    <div className="rounded-md border border-accent/40 bg-accent-soft px-2 py-1.5">
-      <p className="text-[0.78em] font-semibold tracking-wide text-accent uppercase">
+    <div className="rounded-md border border-warn/40 bg-warn-soft px-2 py-1.5">
+      <p className="text-[0.78em] font-semibold tracking-wide text-warn uppercase">
         changed in place
       </p>
       <p className="text-[0.88em] leading-snug text-fg">

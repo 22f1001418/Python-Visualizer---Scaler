@@ -34,7 +34,7 @@ export function HeapCard({
       data-anchor={anchored ? `dst:${object.id}` : undefined}
       className={`rounded-lg border bg-panel ${
         changedInPlace
-          ? 'border-accent shadow-[0_0_0_2px_var(--c-accent-soft)]'
+          ? 'border-warn shadow-[0_0_0_2px_var(--c-warn-soft)]'
           : shared
             ? 'border-frame shadow-[0_0_0_2px_var(--c-frame-soft)]'
             : 'border-line'
@@ -57,7 +57,7 @@ export function HeapCard({
           </span>
         ) : null}
         {changedInPlace ? (
-          <span className="rounded bg-accent px-1 py-0.5 text-[0.78em] tracking-wide text-accent-fg uppercase">
+          <span className="rounded bg-warn px-1 py-0.5 text-[0.78em] tracking-wide text-inverted uppercase">
             changed
           </span>
         ) : null}

@@ -19,7 +19,10 @@ export function PaneFrame({ title, icon, actions, children }: PaneFrameProps) {
         <h2 className="text-[0.8em] font-semibold tracking-wide text-muted uppercase">{title}</h2>
         <div className="ml-auto flex items-center gap-1">{actions}</div>
       </header>
-      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+      {/* Keyboard users cannot scroll a region they cannot focus. */}
+      <div className="min-h-0 flex-1 overflow-auto" tabIndex={0} role="region" aria-label={title}>
+        {children}
+      </div>
     </section>
   );
 }

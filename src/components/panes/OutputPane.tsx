@@ -10,7 +10,11 @@ import { PredictCard } from '@/components/teach/PredictCard';
 import { selectVisibleStdout, useTraceStore } from '@/store/traceStore';
 import { useUiStore } from '@/store/uiStore';
 
-export function OutputPane() {
+/**
+ * `framed` is the stand-alone pane (phone layout). Unframed, it sits inside the
+ * visualizer's Output tab, which already supplies the header.
+ */
+export function OutputPane({ framed = true }: { framed?: boolean }) {
   const lines = useRunStore((s) => s.lines);
   const truncated = useRunStore((s) => s.truncated);
   const error = useRunStore((s) => s.error);
@@ -34,27 +38,23 @@ export function OutputPane() {
   const atEnd = !replaying || stepIndex >= trace.steps.length - 1;
   const isEmpty = lines.length === 0 && !error && !fatal && !replaying;
 
-  return (
-    <PaneFrame
-      title="Output"
-      icon={<TerminalIcon className="size-full" />}
-      actions={
-        <>
-          {replaying && !atEnd ? (
-            <span className="mr-1 text-[0.78em] text-accent">
-              replaying to step {stepIndex + 1}
-            </span>
-          ) : durationMs !== null && !error ? (
-            <span className="mr-1 font-mono text-[0.78em] text-subtle">
-              finished in {formatDuration(durationMs)}
-            </span>
-          ) : null}
-          <Button onClick={clearOutput} disabled={isEmpty}>
-            Clear
-          </Button>
-        </>
-      }
-    >
+  const actions = (
+    <>
+      {replaying && !atEnd ? (
+        <span className="mr-1 text-[0.78em] text-accent">replaying to step {stepIndex + 1}</span>
+      ) : durationMs !== null && !error ? (
+        <span className="mr-1 font-mono text-[0.78em] text-subtle">
+          finished in {formatDuration(durationMs)}
+        </span>
+      ) : null}
+      <Button onClick={clearOutput} disabled={isEmpty}>
+        Clear
+      </Button>
+    </>
+  );
+
+  const content = (
+    <>
       {hidden ? <PredictCard onReveal={() => setRevealed(true)} /> : null}
 
       {!hidden && fatal ? (
@@ -82,6 +82,30 @@ export function OutputPane() {
       ) : null}
 
       {!hidden && error && atEnd ? <ErrorCard error={error} /> : null}
+    </>
+  );
+
+  if (!framed) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="flex h-9 shrink-0 items-center justify-end gap-1 border-b border-line px-3">
+          {actions}
+        </div>
+        <div
+          className="min-h-0 flex-1 overflow-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Program output"
+        >
+          {content}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <PaneFrame title="Output" icon={<TerminalIcon className="size-full" />} actions={actions}>
+      {content}
     </PaneFrame>
   );
 }

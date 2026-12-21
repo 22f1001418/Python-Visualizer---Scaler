@@ -60,7 +60,7 @@ export function StoryView({
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-auto p-4">
-      <p className="text-[1.02em] leading-snug text-fg">{sentence}</p>
+      <p className="text-[1.08em] leading-snug font-medium text-fg">{sentence}</p>
 
       <BeatStack beats={beats} stepKey={stepIndex} />
 

@@ -11,6 +11,7 @@ const SHORTCUTS: Array<[string, string]> = [
   ['P', 'Predict the output'],
   ['L', 'Open the lessons'],
   ['E', 'Switch between Explain and Inspect'],
+  ['O', 'Show or hide the full output'],
   ['Ctrl/Cmd + Shift + P', 'Presenter mode'],
   ['Ctrl/Cmd + Shift + L', 'Light / dark theme'],
   ['?', 'This list'],

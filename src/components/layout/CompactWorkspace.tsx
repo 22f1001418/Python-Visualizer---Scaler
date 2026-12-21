@@ -20,7 +20,7 @@ export function CompactWorkspace() {
       <PanelResizeHandle className="pl-handle" />
 
       <Panel id="visualizer" order={2} defaultSize={44} minSize={20}>
-        <VisualizerPane />
+        <VisualizerPane compact />
       </Panel>
 
       <PanelResizeHandle className="pl-handle" />

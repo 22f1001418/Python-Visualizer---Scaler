@@ -13,7 +13,7 @@ export type Theme = 'light' | 'dark';
  * right for later in a course, wrong for the first week. Keeping both and
  * letting the teacher choose is the concreteness-fading idea made into a switch.
  */
-export type VisualMode = 'explain' | 'inspect';
+export type VisualMode = 'explain' | 'inspect' | 'output';
 
 interface UiState {
   theme: Theme;
@@ -84,7 +84,13 @@ export const useUiStore = create<UiState>()(
       migrate: (stored) => ({ ...(stored as object), theme: 'light' }) as never,
       // Presenter mode is a per-session decision, not something to restore on
       // the next launch — you don't want yesterday's lecture layout at your desk.
-      partialize: ({ theme, lens, mode, boxValues }) => ({ theme, lens, mode, boxValues }),
+      // Output is somewhere you go to read, not a place to wake up in tomorrow.
+      partialize: ({ theme, lens, mode, boxValues }) => ({
+        theme,
+        lens,
+        mode: mode === 'output' ? 'explain' : mode,
+        boxValues,
+      }),
     }
   )
 );

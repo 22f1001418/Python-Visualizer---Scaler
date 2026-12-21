@@ -42,7 +42,7 @@ export function LensPicker({ trace }: { trace: Trace }) {
                 ? 'bg-accent text-accent-fg'
                 : hasContent
                   ? 'text-muted hover:bg-hover hover:text-fg'
-                  : 'text-subtle/70 hover:bg-hover',
+                  : 'text-subtle italic hover:bg-hover',
             ].join(' ')}
           >
             {entry.label}
