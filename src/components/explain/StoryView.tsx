@@ -5,6 +5,7 @@ import { LoopStrip } from './LoopStrip';
 import { analyseLoop } from '@/lib/trace/lensData';
 import { buildBeats, changesAt, narrate } from '@/lib/trace/story';
 import { inPlaceChangesAt } from '@/lib/trace/mutation';
+import { NextLesson } from '@/components/teach/NextLesson';
 import type { Trace, TraceStep } from '@/lib/trace/types';
 
 /**
@@ -69,6 +70,8 @@ export function StoryView({
       ) : null}
 
       <ChangeStrip changes={changes} inPlace={inPlace} heap={step.heap} />
+
+      {stepIndex >= trace.steps.length - 1 ? <NextLesson /> : null}
 
       {beats.length === 0 && changes.length === 0 && inPlace.length === 0 ? (
         <p className="text-[0.85em] text-subtle italic">

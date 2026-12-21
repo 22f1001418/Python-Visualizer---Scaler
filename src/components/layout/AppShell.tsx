@@ -9,6 +9,7 @@ import { NoteRail } from '@/components/teach/NoteRail';
 import { useSharedWorkspace } from '@/hooks/useSharedWorkspace';
 import { applyDocumentChrome } from '@/lib/applyDocumentChrome';
 import { useAppShortcuts } from '@/hooks/useAppShortcuts';
+import { useLessonProgress } from '@/hooks/useLessonProgress';
 import { useRunStore } from '@/store/runStore';
 import { useUiStore } from '@/store/uiStore';
 
@@ -18,6 +19,7 @@ export function AppShell() {
 
   useAppShortcuts();
   useSharedWorkspace();
+  useLessonProgress();
 
   useEffect(() => {
     applyDocumentChrome(theme, presenter);

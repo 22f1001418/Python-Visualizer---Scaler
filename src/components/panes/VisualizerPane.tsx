@@ -5,7 +5,7 @@ import { lensById } from '@/components/lenses/registry';
 import { StoryView } from '@/components/explain/StoryView';
 import { OutputPeek } from '@/components/output/OutputPeek';
 import { OutputPane } from './OutputPane';
-import { PanePlaceholder } from './PanePlaceholder';
+import { StartScreen } from '@/components/teach/StartScreen';
 import { narrate } from '@/lib/trace/story';
 import { useRunStore } from '@/store/runStore';
 import { selectCurrentStep, useTraceStore } from '@/store/traceStore';
@@ -50,11 +50,7 @@ export function VisualizerPane({ compact = false }: { compact?: boolean }) {
 
     return (
       <PaneFrame title="Visualizer" icon={<LensIcon className="size-full" />}>
-        <PanePlaceholder
-          headline="Run something and this explains it"
-          detail="Explain mode walks through each line in plain words. Inspect mode has the diagrams — memory and references, the call stack, collections, objects."
-          phase="Press Run to start"
-        />
+        <StartScreen />
       </PaneFrame>
     );
   }
